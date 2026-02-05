@@ -1,4 +1,4 @@
-package com.promptoptimizer.model.dto;
+package com.promptexpert.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;

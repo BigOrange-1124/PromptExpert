@@ -3,6 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 
 export default defineConfig({
+  base: '/prompt/',
   plugins: [vue()],
   resolve: {
     alias: {
@@ -10,10 +11,10 @@ export default defineConfig({
     }
   },
   server: {
-    port: 5173,
+    port: 8081,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080',
+        target: 'http://localhost:8111',
         changeOrigin: true
       }
     }

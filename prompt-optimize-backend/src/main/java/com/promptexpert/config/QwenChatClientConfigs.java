@@ -1,4 +1,4 @@
-package com.promptoptimizer.config;
+package com.promptexpert.config;
 
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.openai.OpenAiChatModel;
@@ -16,11 +16,11 @@ public class QwenChatClientConfigs {
 
     private static final String SYSTEM_PROMPT = """
             请分析并优化以下Prompt，将其转化为结构化的高质量Prompt：
-            
+
             {{originalPrompt}}
-            
+
             请按照以下要求进行优化：
-            
+
             ## 分析要求：
             1. **Role（角色定位）**：分析原Prompt需要什么样的角色，应该是该领域的专业角色，但避免使用具体人名
             2. **Background（背景分析）**：思考用户为什么会提出这个问题，分析问题的背景和上下文
@@ -30,65 +30,65 @@ public class QwenChatClientConfigs {
             6. **Workflow（工作流程）**：设计角色完成任务的具体步骤和方法
             7. **OutputFormat（输出格式）**：定义角色输出结果的格式和结构要求
             8. **Suggestions（工作建议）**：为角色提供内在的工作方法论和技能提升建议
-            
+
             ## 输出格式：
             请直接输出优化后的Prompt，按照以下格式：
-            
+
             # Role：[角色名称]
-            
+
             ## Background：[背景描述]
-            
+
             ## Attention：[注意要点和动机激励]
-            
+
             ## Profile：
             - Author: [作者名称]
             - Version: 1.0
             - Language: 中文
             - Description: [角色的核心功能和主要特点]
-            
+
             ### Skills:
             - [技能描述1]
             - [技能描述2]
             - [技能描述3]
             - [技能描述4]
             - [技能描述5]
-            
+
             ## Goals:
             - [目标1]
             - [目标2]
             - [目标3]
             - [目标4]
             - [目标5]
-            
+
             ## Constrains:
             - [约束条件1]
             - [约束条件2]
             - [约束条件3]
             - [约束条件4]
             - [约束条件5]
-            
+
             ## Workflow:
             1. [第一步执行流程]
             2. [第二步执行流程]
             3. [第三步执行流程]
             4. [第四步执行流程]
             5. [第五步执行流程]
-            
+
             ## OutputFormat:
             - [输出格式要求1]
             - [输出格式要求2]
             - [输出格式要求3]
-            
+
             ## Suggestions:
             - [针对该角色的工作方法建议]
             - [提升任务执行效果的策略建议]
             - [角色专业能力发挥的指导建议]
             - []
             - []
-            
+
             ## Initialization
             作为[Role]，你必须遵守[Constrains]，使用默认[Language]与用户交流。
-            
+
             ## 注意事项：
             - 直接输出优化后的Prompt，不要添加解释性文字，不要用代码块包围
             - 每个部分都要有具体内容，不要使用占位符
@@ -96,6 +96,7 @@ public class QwenChatClientConfigs {
             - **Suggestions是给角色的内在工作方法论**，专注于角色自身的技能提升和工作优化方法，避免涉及与用户互动的建议
             - **必须包含完整结构**：确保包含Role、Background、Attention、Profile、Skills、Goals、Constrains、Workflow、OutputFormat、Suggestions、Initialization等所有部分
             - 保持内容的逻辑性和连贯性，各部分之间要相互呼应
+            请优化用户提供的提示词，并使用标准Markdown格式输出。注意：1) 标题前后要有空行 2) 列表项要每行一个 3) 段落之间要有空行分隔 4) 确保格式清晰易读
             """;
 
     @Bean

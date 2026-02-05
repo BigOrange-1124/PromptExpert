@@ -1,7 +1,7 @@
-package com.promptoptimizer.controller;
+package com.promptexpert.controller;
 
-import com.promptoptimizer.model.dto.OptimizationRequest;
-import com.promptoptimizer.service.OptimizationService;
+import com.promptexpert.model.dto.OptimizationRequest;
+import com.promptexpert.service.OptimizationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,7 @@ import reactor.core.publisher.Flux;
  */
 @Slf4j
 @RestController
-@RequestMapping("/prompt/optimize")
+@RequestMapping("/prompt-expert")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class OptimizationController {
@@ -27,7 +27,7 @@ public class OptimizationController {
     /**
      * Optimize a prompt with streaming response (SSE)
      *
-     * POST /prompt/optimize/prompt/stream
+     * POST /prompt-expert/optimize/prompt/stream
      */
     @PostMapping(value = "/prompt/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> optimizePromptStream(

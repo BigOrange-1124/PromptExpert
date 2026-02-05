@@ -1,11 +1,11 @@
 export default {
   header: {
-    title: '提示词专家',
-    subtitle: '不是模型不够强，而是你还没用对提示词，提示词专家让 AI 更懂你'
+    title: 'Prompt专家',
+    subtitle: '不是模型不够强，而是你还没用对Prompt，Prompt专家让 AI 更懂你'
   },
   input: {
-    title: '原始提示词',
-    placeholder: '在此输入您的提示词...'
+    title: '原始Prompt',
+    placeholder: '在此输入您的Prompt...'
   },
   model: {
     label: 'AI 模型'
@@ -22,7 +22,7 @@ export default {
   result: {
     title: '优化结果',
     version: '版本',
-    placeholder: '优化后的提示词将显示在这里...'
+    placeholder: '优化后的Prompt将显示在这里...'
   },
   status: {
     optimizing: '优化中...',

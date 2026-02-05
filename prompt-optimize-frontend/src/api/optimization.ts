@@ -1,15 +1,7 @@
-import axios from 'axios'
 import type { OptimizationRequest, StreamHandlers } from './types'
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/prompt'
-
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  timeout: 120000 // 2 minutes
-})
+// Use environment variable for API base URL, fallback to proxy in development
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || ''
 
 /**
  * Optimization API Service
@@ -23,7 +15,7 @@ export const optimizationApi = {
     request: OptimizationRequest,
     handlers: StreamHandlers
   ): Promise<void> {
-    const url = `${API_BASE_URL}/optimize/prompt/stream`
+    const url = `${API_BASE_URL}/prompt/stream`
 
     try {
       const response = await fetch(url, {
@@ -44,8 +36,6 @@ export const optimizationApi = {
       if (!reader) {
         throw new Error('No response body')
       }
-
-      let buffer = ''
 
       while (true) {
         const { done, value } = await reader.read()

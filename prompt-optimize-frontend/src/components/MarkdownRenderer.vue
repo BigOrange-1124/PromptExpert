@@ -17,21 +17,35 @@ const md = new MarkdownIt({
   html: false,        // Disable HTML tags in source
   linkify: true,      // Autoconvert URL-like text to links
   typographer: true,  // Enable some language-neutral replacement and quotes beautification
-  breaks: true,       // Convert \n to <br>
+  breaks: false,      // Don't convert single \n to <br>, use proper markdown paragraphs
 })
 
 const renderedHtml = computed(() => {
   if (!props.content) return ''
-  return md.render(props.content)
+  // 先格式化内容，再渲染
+  const formatted = formatContent(props.content)
+  return md.render(formatted)
 })
+
+// 格式化内容：处理换行和标题
+function formatContent(text: string): string {
+  return text
+    // 在 ##, ### 等标题前确保有换行
+    .replace(/([^\n])(#{1,6}\s)/g, '$1\n\n$2')
+    // 在 - 列表项前确保有换行
+    .replace(/([^\n-])(-\s)/g, '$1\n$2')
+    // 清理多余的空行
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
 </script>
 
 <style scoped>
 .markdown-content {
-  line-height: 1.7;
+  line-height: 1.6;
   color: #e2e8f0;
-  white-space: pre-wrap;  /* 保留换行和空格 */
-  word-wrap: break-word;   /* 长单词自动换行 */
+  white-space: normal;
+  word-wrap: break-word;
 }
 
 .markdown-content :deep(h1),
@@ -41,17 +55,22 @@ const renderedHtml = computed(() => {
 .markdown-content :deep(h5),
 .markdown-content :deep(h6) {
   font-weight: 600;
-  margin-top: 1.5em;
+  margin-top: 1em;
   margin-bottom: 0.5em;
-  line-height: 1.2;
+  line-height: 1.3;
 }
 
-.markdown-content :deep(h1) { font-size: 2em; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3em; }
-.markdown-content :deep(h2) { font-size: 1.5em; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.3em; }
-.markdown-content :deep(h3) { font-size: 1.25em; }
+.markdown-content :deep(h1) { font-size: 1.1em; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 0.2em; }
+.markdown-content :deep(h2) { font-size: 1.05em; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.2em; }
+.markdown-content :deep(h3) { font-size: 1em; }
+.markdown-content :deep(h4) { font-size: 0.98em; }
+.markdown-content :deep(h5) { font-size: 0.96em; }
+.markdown-content :deep(h6) { font-size: 0.94em; }
 
 .markdown-content :deep(p) {
-  margin: 0.5em 0;
+  margin: 0.6em 0;
+  font-size: 1em;
+  line-height: 1.6;
 }
 
 .markdown-content :deep(strong) {

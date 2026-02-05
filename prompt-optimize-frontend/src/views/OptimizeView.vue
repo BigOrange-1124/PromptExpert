@@ -139,7 +139,7 @@ const showLanguageNotice = ref(false)
 const resultContainer = ref<HTMLElement | null>(null)
 
 // 解构获取响应式状态
-const { isLoading, isStreaming, error, result, optimizePromptStream } = useOptimization()
+const { isStreaming, error, result, optimizePromptStream } = useOptimization()
 
 const canOptimize = computed(() => {
   return originalPrompt.value.length > 0
@@ -174,10 +174,6 @@ function handleLanguageChange(lang: string) {
   }
 }
 
-function changeLanguage(lang: string) {
-  handleLanguageChange(lang)
-}
-
 async function handleOptimizeStream() {
   if (!canOptimize.value) {
     console.log('[OptimizeView] Cannot optimize - input empty')
@@ -196,7 +192,7 @@ async function handleOptimizeStream() {
   result.optimizedPrompt = ''
 
   try {
-    await optimizePromptStream(request, (token) => {
+    await optimizePromptStream(request, () => {
       console.log('[OptimizeView] Token received')
     })
     console.log('[OptimizeView] Optimization completed')
