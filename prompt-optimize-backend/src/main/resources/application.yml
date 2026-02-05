@@ -4,21 +4,17 @@ server:
 spring:
   application:
     name: prompt-optimizer-backend
-
-  # Jackson configuration
-  jackson:
-    default-property-inclusion: non_null
-    serialization:
-      write-dates-as-timestamps: false
-    time-zone: UTC
-
-# AI Provider Configuration - 智谱 AI
-ai:
-  zhipu:
-    api-key: c1b1c690e1974f8b84312ae41145ebd2.X7gTmeJNhpKiSSNW
-    base-url: https://open.bigmodel.cn/api/paas/v4
-    models:
-      - glm-4-flash
+    profiles:
+      active: qwen
+  # Spring AI Configuration for QWEN (通义千问)
+  ai:
+    openai:
+      api-key: sk-491ca01090084184b45694748bfa1bdd
+      base-url: https://dashscope.aliyuncs.com/compatible-mode
+      chat:
+        options:
+          model: qwen3-max-2026-01-23
+          temperature: 0.7
 
 # CORS Configuration
 cors:
@@ -40,6 +36,7 @@ cors:
 logging:
   level:
     com.promptoptimizer: DEBUG
+    org.springframework.ai: DEBUG
     org.springframework.web: INFO
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

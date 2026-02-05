@@ -1,344 +1,61 @@
 package com.promptoptimizer.service;
 
-import com.promptoptimizer.model.entity.OptimizationModel;
-import com.promptoptimizer.model.entity.PromptRecord;
-import com.promptoptimizer.model.entity.Template;
 import com.promptoptimizer.model.dto.OptimizationRequest;
-import com.promptoptimizer.model.dto.OptimizationResponse;
-import com.promptoptimizer.util.TemplateProcessor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import reactor.core.publisher.Flux;
 
 /**
  * Service for handling prompt optimization logic
  *
  * @author Claude Code
- * @version 1.0.0
+ * @version 3.0.0
  */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class OptimizationService {
 
-    private final AILlmService aiLlmService;
-    private final MemoryStorageService storageService;
-    private final TemplateProcessor templateProcessor;
+    @Autowired
+    private ChatClient chatClient;
 
-    /**
-     * Optimize a prompt (non-streaming)
-     */
-    public OptimizationResponse optimizePrompt(OptimizationRequest request) {
-        log.info("Optimizing prompt with model: {}", request.getModelKey());
+    // System prompt - 明确要求纯文本输出
+    private static final String SYSTEM_PROMPT = """
+            你是一个专业的提示词优化专家。
 
-        try {
-            // Validate model
-            if (!aiLlmService.isValidModel(request.getModelKey())) {
-                return OptimizationResponse.builder()
-                        .success(false)
-                        .error("Invalid model key: " + request.getModelKey())
-                        .build();
-            }
+            ## 任务
+            请分析并优化用户提供的提示词，使其更加清晰、准确、高效。
 
-            // Get template
-            String templateContent = getTemplateContent(request);
+            ## 优化原则
+            1. 明确性：确保指令清晰无歧义
+            2. 完整性：包含所有必要的上下文和约束
+            3. 结构化：合理组织信息结构
+            4. 简洁性：去除冗余，保留关键信息
 
-            // Build template context
-            Map<String, Object> context = buildTemplateContext(request);
-
-            // Process template
-            String processedPrompt = templateProcessor.processTemplate(templateContent, context);
-
-            log.debug("Processed prompt length: {}", processedPrompt.length());
-
-            // Get API key from model configuration
-            String apiKey = getApiKeyForModel(request.getModelKey());
-
-            // Call AI service
-            String optimizedPrompt = aiLlmService.sendMessage(
-                    processedPrompt,
-                    request.getModelKey(),
-                    apiKey
-            );
-
-            // Create and save record
-            PromptRecord record = createRecord(request, optimizedPrompt);
-            storageService.saveRecord(record);
-
-            log.info("Optimization completed successfully: recordId={}", record.getId());
-
-            return OptimizationResponse.builder()
-                    .optimizedPrompt(optimizedPrompt)
-                    .recordId(record.getId())
-                    .version(record.getVersion())
-                    .chainId(record.getChainId())
-                    .modelKey(record.getModelKey())
-                    .templateId(record.getTemplateId())
-                    .success(true)
-                    .build();
-
-        } catch (Exception e) {
-            log.error("Error optimizing prompt", e);
-            return OptimizationResponse.builder()
-                    .success(false)
-                    .error("Optimization failed: " + e.getMessage())
-                    .build();
-        }
-    }
+            ## 重要输出要求
+            - 只输出优化后的提示词内容
+            - 绝对不要使用任何 markdown 格式符号
+            - 不要使用 # ## ### 等标题标记
+            - 不要使用 **粗体** 或 *斜体* 标记
+            - 不要使用 ``` 代码块标记
+            - 不要添加任何开头或结尾的解释说明
+            - 使用空行分隔不同的段落或部分
+            - 保持纯文本格式
+            """;
 
     /**
      * Optimize a prompt with streaming support
      */
-    public CompletableFuture<OptimizationResponse> optimizePromptStream(
-            OptimizationRequest request,
-            java.util.function.Consumer<String> onToken) {
+    public Flux<String> optimizePromptStream(OptimizationRequest request) {
+        log.info("Optimizing prompt, length: {}", request.getTargetPrompt().length());
 
-        return CompletableFuture.supplyAsync(() -> {
-            log.info("Optimizing prompt with streaming: model={}", request.getModelKey());
-
-            try {
-                // Validate model
-                if (!aiLlmService.isValidModel(request.getModelKey())) {
-                    onToken.accept("[Error: Invalid model key: " + request.getModelKey() + "]");
-                    return OptimizationResponse.builder()
-                            .success(false)
-                            .error("Invalid model key: " + request.getModelKey())
-                            .build();
-                }
-
-                // Get template
-                String templateContent = getTemplateContent(request);
-
-                // Build template context
-                Map<String, Object> context = buildTemplateContext(request);
-
-                // Process template
-                String processedPrompt = templateProcessor.processTemplate(templateContent, context);
-
-                // Get API key
-                String apiKey = getApiKeyForModel(request.getModelKey());
-
-                // Use StringBuilder to collect full response
-                StringBuilder fullResponse = new StringBuilder();
-
-                // Call AI service with streaming
-                aiLlmService.sendMessageStream(
-                        processedPrompt,
-                        request.getModelKey(),
-                        apiKey,
-                        onToken,
-                        (completeResponse) -> {
-                            if (completeResponse != null) {
-                                fullResponse.append(completeResponse);
-                            }
-                        }
-                );
-
-                // Wait a bit for stream to complete
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                }
-
-                String optimizedPrompt = fullResponse.toString();
-
-                // Create and save record
-                PromptRecord record = createRecord(request, optimizedPrompt);
-                storageService.saveRecord(record);
-
-                log.info("Streaming optimization completed: recordId={}", record.getId());
-
-                return OptimizationResponse.builder()
-                        .optimizedPrompt(optimizedPrompt)
-                        .recordId(record.getId())
-                        .version(record.getVersion())
-                        .chainId(record.getChainId())
-                        .modelKey(record.getModelKey())
-                        .templateId(record.getTemplateId())
-                        .success(true)
-                        .build();
-
-            } catch (Exception e) {
-                log.error("Error in streaming optimization", e);
-                onToken.accept("\n[Error: " + e.getMessage() + "]");
-                return OptimizationResponse.builder()
-                        .success(false)
-                        .error("Optimization failed: " + e.getMessage())
-                        .build();
-            }
-        });
-    }
-
-    /**
-     * Iterate on an existing optimization
-     */
-    public OptimizationResponse iteratePrompt(OptimizationRequest request) {
-        log.info("Iterating on prompt: model={}", request.getModelKey());
-
-        try {
-            // Validate request
-            if (request.getLastOptimizedPrompt() == null || request.getLastOptimizedPrompt().isEmpty()) {
-                return OptimizationResponse.builder()
-                        .success(false)
-                        .error("Last optimized prompt is required for iteration")
-                        .build();
-            }
-
-            if (request.getIterateInput() == null || request.getIterateInput().isEmpty()) {
-                return OptimizationResponse.builder()
-                        .success(false)
-                        .error("Iteration input is required")
-                        .build();
-            }
-
-            // Get iteration template
-            Template template = storageService.getTemplate("iterate");
-            if (template == null) {
-                return OptimizationResponse.builder()
-                        .success(false)
-                        .error("Iteration template not found")
-                        .build();
-            }
-
-            // Build context for iteration
-            Map<String, Object> context = new HashMap<>();
-            context.put("lastOptimizedPrompt", request.getLastOptimizedPrompt());
-            context.put("iterateInput", request.getIterateInput());
-
-            // Process template
-            String processedPrompt = templateProcessor.processTemplate(template.getContent(), context);
-
-            // Get API key
-            String apiKey = getApiKeyForModel(request.getModelKey());
-
-            // Call AI service
-            String optimizedPrompt = aiLlmService.sendMessage(
-                    processedPrompt,
-                    request.getModelKey(),
-                    apiKey
-            );
-
-            // Get previous record to build version chain
-            Integer nextVersion = 1;
-            String chainId = UUID.randomUUID().toString();
-            String previousId = null;
-
-            if (request.getRecordId() != null) {
-                PromptRecord previousRecord = storageService.getRecord(request.getRecordId());
-                if (previousRecord != null) {
-                    nextVersion = previousRecord.getVersion() + 1;
-                    chainId = previousRecord.getChainId();
-                    previousId = previousRecord.getId();
-                }
-            }
-
-            // Create and save record
-            PromptRecord record = PromptRecord.builder()
-                    .id(UUID.randomUUID().toString())
-                    .originalPrompt(request.getLastOptimizedPrompt())
-                    .optimizedPrompt(optimizedPrompt)
-                    .modelKey(request.getModelKey())
-                    .templateId("iterate")
-                    .timestamp(LocalDateTime.now())
-                    .version(nextVersion)
-                    .previousId(previousId)
-                    .chainId(chainId)
-                    .build();
-
-            storageService.saveRecord(record);
-
-            log.info("Iteration completed: recordId={}, version={}", record.getId(), record.getVersion());
-
-            return OptimizationResponse.builder()
-                    .optimizedPrompt(optimizedPrompt)
-                    .recordId(record.getId())
-                    .version(record.getVersion())
-                    .chainId(record.getChainId())
-                    .modelKey(record.getModelKey())
-                    .templateId(record.getTemplateId())
-                    .success(true)
-                    .build();
-
-        } catch (Exception e) {
-            log.error("Error iterating prompt", e);
-            return OptimizationResponse.builder()
-                    .success(false)
-                    .error("Iteration failed: " + e.getMessage())
-                    .build();
-        }
-    }
-
-    // ==================== Helper Methods ====================
-
-    private String getTemplateContent(OptimizationRequest request) {
-        String templateId = request.getTemplateId();
-
-        if (templateId == null || templateId.isEmpty()) {
-            // Auto-select template based on optimization mode
-            String mode = request.getOptimizationMode();
-            if ("system".equalsIgnoreCase(mode)) {
-                templateId = "optimize-system";
-            } else if ("user".equalsIgnoreCase(mode)) {
-                templateId = "optimize-user";
-            } else if (request.getConversationContext() != null && !request.getConversationContext().isEmpty()) {
-                templateId = "context-optimize";
-            } else {
-                templateId = "optimize-basic";
-            }
-        }
-
-        Template template = storageService.getTemplate(templateId);
-        if (template == null) {
-            throw new IllegalArgumentException("Template not found: " + templateId);
-        }
-
-        return template.getContent();
-    }
-
-    private Map<String, Object> buildTemplateContext(OptimizationRequest request) {
-        Map<String, Object> context = new HashMap<>();
-        context.put("originalPrompt", request.getTargetPrompt());
-
-        if (request.getOptimizationMode() != null) {
-            context.put("optimizationMode", request.getOptimizationMode());
-        }
-
-        if (request.getConversationContext() != null) {
-            context.put("conversationContext", request.getConversationContext());
-        }
-
-        if (request.getLastOptimizedPrompt() != null) {
-            context.put("lastOptimizedPrompt", request.getLastOptimizedPrompt());
-        }
-
-        if (request.getIterateInput() != null) {
-            context.put("iterateInput", request.getIterateInput());
-        }
-
-        return context;
-    }
-
-    private String getApiKeyForModel(String modelKey) {
-        OptimizationModel model = storageService.getModelByKey(modelKey);
-        return model != null ? model.getApiKey() : null;
-    }
-
-    private PromptRecord createRecord(OptimizationRequest request, String optimizedPrompt) {
-        return PromptRecord.builder()
-                .id(UUID.randomUUID().toString())
-                .originalPrompt(request.getTargetPrompt())
-                .optimizedPrompt(optimizedPrompt)
-                .modelKey(request.getModelKey())
-                .templateId(request.getTemplateId())
-                .timestamp(LocalDateTime.now())
-                .version(1)
-                .previousId(null)
-                .chainId(UUID.randomUUID().toString())
-                .build();
+        return this.chatClient.prompt()
+                .system(SYSTEM_PROMPT)
+                .user(request.getTargetPrompt())
+                .stream()
+                .content();
     }
 }

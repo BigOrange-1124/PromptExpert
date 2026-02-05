@@ -1,0 +1,89 @@
+{
+  "templates": [
+    {
+      "id": "optimize-basic",
+      "name": {
+        "zh": "基础优化",
+        "en": "Basic Optimization"
+      },
+      "content": {
+        "zh": "你是一个专业的提示词优化专家。\\n\\n## 原始提示词\\n{{originalPrompt}}\\n\\n## 任务\\n请分析并优化上述提示词，使其更加清晰、准确、高效。\\n\\n## 输出格式\\n直接输出优化后的提示词，无需额外说明。",
+        "en": "You are a professional prompt optimization expert.\\n\\n## Original Prompt\\n{{originalPrompt}}\\n\\n## Task\\nAnalyze and optimize the above prompt to make it clearer, more accurate, and effective.\\n\\n## Output Format\\nOutput only the optimized prompt without additional explanation."
+      },
+      "templateType": "optimize",
+      "description": {
+        "zh": "基础提示词优化模板",
+        "en": "Basic prompt optimization template"
+      },
+      "language": "both"
+    },
+    {
+      "id": "optimize-system",
+      "name": {
+        "zh": "系统提示词优化",
+        "en": "System Prompt Optimization"
+      },
+      "content": {
+        "zh": "你是系统提示词工程专家。\\n\\n## 原始系统提示词\\n{{originalPrompt}}\\n\\n## 任务\\n优化此系统提示词以：\\n- 建立清晰的角色和行为准则\\n- 定义响应格式和风格期望\\n- 设置适当的边界和约束\\n\\n## 输出格式\\n仅输出优化后的系统提示词。",
+        "en": "You are an expert in system prompt engineering.\\n\\n## Original System Prompt\\n{{originalPrompt}}\\n\\n## Task\\nOptimize this system prompt to establish clear role, behavioral guidelines, and response format expectations.\\n\\n## Output Format\\nOutput only the optimized system prompt."
+      },
+      "templateType": "optimize",
+      "description": {
+        "zh": "专门用于优化系统提示词",
+        "en": "Specialized template for optimizing system prompts"
+      },
+      "language": "both"
+    },
+    {
+      "id": "optimize-user",
+      "name": {
+        "zh": "用户提示词优化",
+        "en": "User Prompt Optimization"
+      },
+      "content": {
+        "zh": "你是编写有效用户提示词的专家。\\n\\n## 原始用户提示词\\n{{originalPrompt}}\\n\\n## 任务\\n优化此用户提示词以：\\n- 清楚地说明请求或问题\\n- 提供必要的上下文和背景\\n- 指定期望的输出格式\\n\\n## 输出格式\\n仅输出优化后的用户提示词。",
+        "en": "You are an expert in crafting effective user prompts.\\n\\n## Original User Prompt\\n{{originalPrompt}}\\n\\n## Task\\nOptimize this user prompt to clearly state the request, provide context, and specify desired output format.\\n\\n## Output Format\\nOutput only the optimized user prompt."
+      },
+      "templateType": "optimize",
+      "description": {
+        "zh": "专门用于优化用户提示词",
+        "en": "Specialized template for optimizing user-facing prompts"
+      },
+      "language": "both"
+    },
+    {
+      "id": "iterate",
+      "name": {
+        "zh": "迭代优化",
+        "en": "Iterative Optimization"
+      },
+      "content": {
+        "zh": "你是提示词改进专家。\\n\\n## 之前优化的提示词\\n{{lastOptimizedPrompt}}\\n\\n## 迭代请求\\n{{iterateInput}}\\n\\n## 任务\\n根据迭代请求改进之前优化的提示词。\\n\\n## 输出格式\\n仅输出改进后的提示词。",
+        "en": "You are a prompt refinement specialist.\\n\\n## Previously Optimized Prompt\\n{{lastOptimizedPrompt}}\\n\\n## Iteration Request\\n{{iterateInput}}\\n\\n## Task\\nRefine the previously optimized prompt based on the iteration request.\\n\\n## Output Format\\nOutput only the refined prompt."
+      },
+      "templateType": "iterate",
+      "description": {
+        "zh": "用于迭代式提示词改进",
+        "en": "Template for iterative prompt refinement"
+      },
+      "language": "both"
+    },
+    {
+      "id": "context-optimize",
+      "name": {
+        "zh": "上下文感知优化",
+        "en": "Context-Aware Optimization"
+      },
+      "content": {
+        "zh": "你是上下文感知优化专家。\\n\\n## 原始提示词\\n{{originalPrompt}}\\n\\n## 对话上下文\\n{{conversationContext}}\\n\\n## 任务\\n考虑对话上下文优化提示词。\\n\\n## 输出格式\\n仅输出优化后的提示词。",
+        "en": "You are an expert in context-aware optimization.\\n\\n## Original Prompt\\n{{originalPrompt}}\\n\\n## Conversation Context\\n{{conversationContext}}\\n\\n## Task\\nOptimize the prompt considering the conversation context.\\n\\n## Output Format\\nOutput only the optimized prompt."
+      },
+      "templateType": "context-optimize",
+      "description": {
+        "zh": "带对话上下文的优化模板",
+        "en": "Template for optimization with conversation context"
+      },
+      "language": "both"
+    }
+  ]
+}

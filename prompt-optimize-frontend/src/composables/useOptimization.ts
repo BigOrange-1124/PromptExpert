@@ -1,45 +1,14 @@
 import { ref, reactive } from 'vue'
 import { optimizationApi } from '@/api'
-import type { OptimizationRequest, OptimizationResponse } from '@/api'
+import type { OptimizationRequest } from '@/api'
 
 export function useOptimization() {
   const isLoading = ref(false)
   const isStreaming = ref(false)
   const error = ref<string | null>(null)
-  const result = reactive<OptimizationResponse>({
-    optimizedPrompt: '',
-    recordId: '',
-    version: 1,
-    chainId: '',
-    modelKey: '',
-    success: false
+  const result = reactive({
+    optimizedPrompt: ''
   })
-
-  /**
-   * Optimize a prompt (non-streaming)
-   */
-  async function optimizePrompt(request: OptimizationRequest) {
-    isLoading.value = true
-    error.value = null
-
-    try {
-      const response = await optimizationApi.optimizePrompt(request)
-
-      if (response.success) {
-        Object.assign(result, response)
-      } else {
-        error.value = response.error || 'Optimization failed'
-      }
-
-      return response
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      error.value = message
-      throw err
-    } finally {
-      isLoading.value = false
-    }
-  }
 
   /**
    * Optimize a prompt with streaming
@@ -48,63 +17,41 @@ export function useOptimization() {
     request: OptimizationRequest,
     onToken?: (token: string) => void
   ) {
+    console.log('[useOptimization] Starting stream optimization')
     isStreaming.value = true
     error.value = null
     let streamedText = ''
 
     try {
-      const response = await optimizationApi.optimizePromptStream(
+      console.log('[useOptimization] Calling API...')
+      await optimizationApi.optimizePromptStream(
         request,
         {
           onToken: (token) => {
+            console.log('[useOptimization] Received token')
             streamedText += token
+            result.optimizedPrompt = streamedText
             onToken?.(token)
           },
-          onComplete: (fullResponse) => {
-            streamedText = fullResponse
+          onComplete: () => {
+            console.log('[useOptimization] Stream complete, total length:', streamedText.length)
           },
           onError: (err) => {
+            console.error('[useOptimization] Stream error:', err)
             error.value = err
           }
         }
       )
 
-      Object.assign(result, response)
-      result.optimizedPrompt = streamedText
-
-      return response
+      console.log('[useOptimization] Optimization completed')
     } catch (err) {
+      console.error('[useOptimization] Optimization error:', err)
       const message = err instanceof Error ? err.message : 'Unknown error'
       error.value = message
       throw err
     } finally {
+      console.log('[useOptimization] Streaming finished, resetting isStreaming')
       isStreaming.value = false
-    }
-  }
-
-  /**
-   * Iterate on an existing optimization
-   */
-  async function iteratePrompt(request: OptimizationRequest) {
-    isLoading.value = true
-    error.value = null
-
-    try {
-      const response = await optimizationApi.iteratePrompt(request)
-
-      if (response.success) {
-        Object.assign(result, response)
-      } else {
-        error.value = response.error || 'Iteration failed'
-      }
-
-      return response
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unknown error'
-      error.value = message
-      throw err
-    } finally {
-      isLoading.value = false
     }
   }
 
@@ -113,11 +60,6 @@ export function useOptimization() {
    */
   function reset() {
     result.optimizedPrompt = ''
-    result.recordId = ''
-    result.version = 1
-    result.chainId = ''
-    result.modelKey = ''
-    result.success = false
     error.value = null
   }
 
@@ -126,9 +68,7 @@ export function useOptimization() {
     isStreaming,
     error,
     result,
-    optimizePrompt,
     optimizePromptStream,
-    iteratePrompt,
     reset
   }
 }

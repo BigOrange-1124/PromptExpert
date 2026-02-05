@@ -32,13 +32,13 @@ npm run build
 Create `.env.development` for local development:
 
 ```
-VITE_API_BASE_URL=http://localhost:8080/api
+VITE_API_BASE_URL=http://localhost:8080/prompt
 ```
 
 Create `.env.production` for production:
 
 ```
-VITE_API_BASE_URL=https://api.yourdomain.com/api
+VITE_API_BASE_URL=https://api.yourdomain.com/prompt
 ```
 
 ## Features

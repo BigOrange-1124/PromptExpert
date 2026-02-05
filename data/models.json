@@ -1,0 +1,14 @@
+{
+  "models": [
+    {
+      "id": "glm-4-flash-model",
+      "name": "GLM-4 Flash",
+      "providerId": "zhipu",
+      "modelKey": "glm-4-flash",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "enabled": true,
+      "createdAt": "2026-02-05T00:00:00",
+      "updatedAt": "2026-02-05T00:00:00"
+    }
+  ]
+}

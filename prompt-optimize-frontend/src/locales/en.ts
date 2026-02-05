@@ -1,57 +1,34 @@
 export default {
-  common: {
-    appName: 'Prompt Optimizer',
-    appDescription: 'Optimize your prompts with AI-powered analysis'
-  },
   header: {
-    title: 'Prompt Optimizer',
-    subtitle: 'Optimize your prompts with AI-powered analysis'
+    title: 'Prompt Expert',
+    subtitle: "It's not that the model isn't strong enough, it's that you haven't used the right prompt. Prompt Expert helps AI understand you better."
   },
   input: {
     title: 'Original Prompt',
-    placeholder: 'Enter your prompt here...',
-    label: 'Your Prompt'
+    placeholder: 'Enter your prompt here...'
   },
   model: {
-    label: 'AI Model',
-    placeholder: 'Select a model...',
-    select: 'Select a model'
+    label: 'AI Model'
   },
   template: {
-    label: 'Template',
-    basic: 'Basic Optimization',
-    system: 'System Prompt Optimization',
-    user: 'User Prompt Optimization',
-    iterate: 'Iterative Optimization',
-    context: 'Context-Aware Optimization'
+    label: 'Optimization Template'
   },
   buttons: {
     optimize: 'Optimize',
-    optimizeStream: 'Optimize (Stream)',
     iterate: 'Iterate',
     copy: 'Copy',
-    copied: 'Copied!',
-    refresh: 'Refresh'
+    copied: 'Copied!'
   },
   result: {
-    title: 'Optimized Prompt',
+    title: 'Optimized Result',
     version: 'Version',
     placeholder: 'Optimized prompt will appear here...'
   },
-  history: {
-    title: 'History',
-    empty: 'No history yet',
-    loading: 'Loading...'
-  },
   status: {
     optimizing: 'Optimizing...',
-    streaming: 'Streaming...',
-    error: 'Error'
+    streaming: 'Streaming...'
   },
-  errors: {
-    noPrompt: 'Please enter a prompt',
-    noModel: 'Please select a model',
-    optimizationFailed: 'Optimization failed',
-    iterationFailed: 'Iteration failed'
+  language: {
+    notice: 'Language switched. For best results, please enter content in the selected language.'
   }
 }
